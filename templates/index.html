@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy Agent Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Energy Agent — Research Crew</h1>
+      </header>
+
+      <main>
+        <section class="panel">
+          <h2>Run Research</h2>
+          <form id="runForm">
+            <input id="topic" name="topic" placeholder="Enter research topic" value="solar energy in india" />
+            <button type="submit">Run Crew</button>
+          </form>
+          
+          <div id="resultBlock" style="margin-top: 20px;">
+            <div id="statusMsg" style="margin-bottom: 10px; color: #666; font-size: 14px;"></div>
+            <pre id="output" class="output"></pre>
+            <div id="downloadWrap" style="display:none; margin-top:12px;">
+              <a id="downloadBtn" class="download-btn" href="#" download>⬇ Download Report (.txt)</a>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <h2>Reports</h2>
+          <ul id="reportsList">
+            {% for r in reports %}
+              <li><a href="/knowledge_base/{{ r }}" download>{{ r }}</a></li>
+            {% else %}
+              <li>No reports yet</li>
+            {% endfor %}
+          </ul>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+    const form = document.getElementById('runForm');
+    const output = document.getElementById('output');
+    const downloadWrap = document.getElementById('downloadWrap');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Show loading state
+      output.textContent = '';
+      statusMsg.textContent = '🔄 Running research... This may take 2-3 minutes...';
+      downloadWrap.style.display = 'none';
+      
+      const formData = new FormData(form);
+      const topicVal = document.getElementById('topic').value || 'solar energy in india';
+      
+      try {
+        const res = await fetch('/run', { method: 'POST', body: formData });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        
+        const json = await res.json();
+
+        // Display the research output
+        if (json.output) {
+          output.textContent = json.output;
+          statusMsg.textContent = '✅ Research Complete!';
+        } else {
+          output.textContent = 'No output received';
+          statusMsg.textContent = '⚠️ No output received';
+        }
+
+        // Compute filename used by main.py (spaces -> underscores)
+        const filename = topicVal.trim().replace(/\s+/g, '_') + '.txt';
+
+        // Enable download button
+        downloadBtn.href = `/knowledge_base/${encodeURIComponent(filename)}`;
+        downloadBtn.setAttribute('download', filename);
+        downloadWrap.style.display = 'block';
+        
+        // Refresh reports list
+        refreshReportsList();
+        
+      } catch (error) {
+        output.textContent = `Error: ${error.message}`;
+        statusMsg.textContent = '❌ Error running research';
+        console.error('Error:', error);
+      }
+    });
+    
+    function refreshReportsList() {
+      fetch('/')
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const newList = doc.querySelector('#reportsList');
+          if (newList) {
+            document.getElementById('reportsList').innerHTML = newList.innerHTML;
+          }
+        })
+        .catch(err => console.error('Failed to refresh reports:', err));
+    }
+    </script>
+  </body>
+</html>

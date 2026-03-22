@@ -1,0 +1,27 @@
+:root{--bg:#f7fafc;--card:#fff;--accent:#0b5cff;--muted:#6b7280}
+*{box-sizing:border-box;font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif}
+body{margin:0;background:var(--bg);color:#0f172a}
+.container{max-width:1200px;margin:24px auto;padding:16px}
+header h1{margin:0 0 12px;font-size:28px;color:#1a202c}
+main{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.panel{background:var(--card);padding:20px;border-radius:8px;box-shadow:0 1px 3px rgba(2,6,23,0.06)}
+form{display:flex;flex-direction:column;gap:10px}
+form input{width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px}
+form button{background:var(--accent);color:#fff;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600;transition:background 0.2s}
+form button:hover{background:#0a47cc}
+.output{white-space:pre-wrap;word-wrap:break-word;max-height:600px;overflow-y:auto;background:#1a202c;color:#e2e8f0;padding:15px;border-radius:6px;font-size:13px;line-height:1.6;border:1px solid #2d3748;font-family:'Courier New',monospace}
+.output::-webkit-scrollbar{width:8px}
+.output::-webkit-scrollbar-track{background:#0b1220}
+.output::-webkit-scrollbar-thumb{background:#4a5568;border-radius:4px}
+.output::-webkit-scrollbar-thumb:hover{background:#718096}
+.download-btn{display:inline-block;background:#10b981;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600;transition:background 0.2s}
+.download-btn:hover{background:#059669}
+aside{display:flex;flex-direction:column}
+aside h2{margin:0 0 15px;font-size:18px}
+aside ul{list-style:none;padding:0;margin:0}
+aside li{padding:8px;border-bottom:1px solid #eee;word-break:break-word}
+aside li:last-child{border-bottom:none}
+aside a{color:var(--accent);text-decoration:none;font-size:13px}
+aside a:hover{text-decoration:underline}
+#statusMsg{font-size:13px;color:#666;margin:8px 0;padding:8px;background:#f0fdf4;border-radius:4px;border-left:3px solid #10b981}
+@media(max-width:768px){main{grid-template-columns:1fr}aside{grid-column:1}}
